@@ -31,19 +31,19 @@ export default function ScoreChart({ papers, subjectName }) {
   
   const subjectColors = {
     agriculture: {
-      marks: 'rgba(34, 197, 94, 0.7)',     // green
-      structure: 'rgba(74, 222, 128, 0.7)', // light green
-      essay: 'rgba(134, 239, 172, 0.7)'     // lighter green
+      marks: 'rgba(34, 197, 94, 0.7)',
+      structure: 'rgba(74, 222, 128, 0.7)',
+      essay: 'rgba(134, 239, 172, 0.7)'
     },
     sinhala: {
-      marks: 'rgba(255, 0, 0, 1)',     // red
-      structure: 'rgba(255, 71, 71, 1)',  // light red
-      essay: 'rgba(255, 127, 127, 1)'      // lighter red
+      marks: 'rgba(239, 68, 68, 0.7)',
+      structure: 'rgba(248, 113, 113, 0.7)',
+      essay: 'rgba(252, 165, 165, 0.7)'
     },
     bc: {
-      marks: 'rgba(255, 204, 0, 1)',      // yellow
-      structure: 'rgba(255, 193, 7, 0.7)',  // light yellow
-      essay: 'rgba(255, 217, 108, 0.7)'       // lighter yellow
+      marks: 'rgba(234, 179, 8, 0.7)',
+      structure: 'rgba(250, 204, 21, 0.7)',
+      essay: 'rgba(253, 224, 71, 0.7)'
     }
   }
 
@@ -53,33 +53,64 @@ export default function ScoreChart({ papers, subjectName }) {
     labels,
     datasets: [
       {
-        label: 'MCQ Marks',
+        label: 'MCQ',
         data: papers.map((p) => p.marks),
         backgroundColor: colors.marks,
+        barPercentage: 0.8,
+        categoryPercentage: 0.9,
       },
       {
-        label: 'Structure Marks',
+        label: 'Structure',
         data: papers.map((p) => p.structureMarks),
         backgroundColor: colors.structure,
+        barPercentage: 0.8,
+        categoryPercentage: 0.9,
       },
       {
-        label: 'Essay Marks',
+        label: 'Essay',
         data: papers.map((p) => p.essayMarks),
         backgroundColor: colors.essay,
+        barPercentage: 0.8,
+        categoryPercentage: 0.9,
       }
     ],
   }
 
+  const totals = papers.map(paper => calculateTotal(paper))
+  const maxTotal = Math.max(...totals, 0)
+  const yAxisMax = Math.ceil(maxTotal / 10) * 10 + 10
+
   const options = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
-      legend: { position: 'top' },
+      legend: { 
+        position: 'top',
+        labels: {
+          boxWidth: 12,
+          padding: 10,
+          font: {
+            size: window.innerWidth < 640 ? 10 : 12
+          }
+        }
+      },
       title: { 
         display: true, 
         text: `${subjectName || 'Subject'} - Marks per Paper`,
-        font: { size: 16 }
+        font: { 
+          size: window.innerWidth < 640 ? 14 : 16 
+        },
+        padding: {
+          top: 10,
+          bottom: 20
+        }
       },
       tooltip: {
+        backgroundColor: 'white',
+        titleColor: '#1f2937',
+        bodyColor: '#4b5563',
+        borderColor: '#e5e7eb',
+        borderWidth: 1,
         callbacks: {
           label: function(context) {
             let label = context.dataset.label || '';
@@ -106,10 +137,19 @@ export default function ScoreChart({ papers, subjectName }) {
     scales: {
       y: { 
         beginAtZero: true, 
-        max: 100,
+        max: yAxisMax,
         title: {
           display: true,
-          text: 'Marks'
+          text: 'Marks',
+          font: {
+            size: window.innerWidth < 640 ? 10 : 12
+          }
+        },
+        ticks: {
+          stepSize: 10,
+          font: {
+            size: window.innerWidth < 640 ? 8 : 10
+          }
         }
       },
       x: {
@@ -118,23 +158,25 @@ export default function ScoreChart({ papers, subjectName }) {
             const paper = papers[index]
             if (paper) {
               const total = calculateTotal(paper)
+              // On mobile, show only total, on desktop show both
+              if (window.innerWidth < 640) {
+                return [`${paper.name.substring(0, 8)}...`, `T:${total}`]
+              }
               return [paper.name, `Total: ${total}`]
             }
             return value
           },
           font: {
-            size: 11,
-            lineHeight: 1.5
+            size: window.innerWidth < 640 ? 8 : 11,
+            lineHeight: 1.2
           },
-          maxRotation: 0,
+          maxRotation: window.innerWidth < 640 ? 0 : 0,
           minRotation: 0
         }
       }
     },
   }
 
-  // Calculate statistics
-  const totals = papers.map(paper => calculateTotal(paper))
   const average = papers.length 
     ? (totals.reduce((sum, total) => sum + total, 0) / papers.length).toFixed(2) 
     : '-'
@@ -143,33 +185,47 @@ export default function ScoreChart({ papers, subjectName }) {
 
   return (
     <div>
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-3 gap-4 mb-4">
-        <div className="bg-blue-50 p-3 rounded text-center">
-          <div className="text-sm text-gray-600">Average Total</div>
-          <div className="text-xl font-bold text-blue-700">{average}</div>
+      {/* Statistics Cards - Responsive Grid */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4">
+        <div className="bg-blue-50 p-2 sm:p-3 rounded text-center">
+          <div className="text-xs sm:text-sm text-gray-600">Average</div>
+          <div className="text-base sm:text-xl font-bold text-blue-700">{average}</div>
         </div>
-        <div className="bg-green-50 p-3 rounded text-center">
-          <div className="text-sm text-gray-600">Highest Total</div>
-          <div className="text-xl font-bold text-green-700">{highest}</div>
+        <div className="bg-green-50 p-2 sm:p-3 rounded text-center">
+          <div className="text-xs sm:text-sm text-gray-600">Highest</div>
+          <div className="text-base sm:text-xl font-bold text-green-700">{highest}</div>
         </div>
-        <div className="bg-red-50 p-3 rounded text-center">
-          <div className="text-sm text-gray-600">Lowest Total</div>
-          <div className="text-xl font-bold text-red-700">{lowest}</div>
+        <div className="bg-red-50 p-2 sm:p-3 rounded text-center">
+          <div className="text-xs sm:text-sm text-gray-600">Lowest</div>
+          <div className="text-base sm:text-xl font-bold text-red-700">{lowest}</div>
         </div>
       </div>
 
-      {/* Papers Count */}
-      <div className="mb-3 text-sm text-gray-600">
+      {/* Papers Count - Hidden on mobile (shown in footer) */}
+      <div className="hidden sm:block mb-3 text-sm text-gray-600">
         Total Papers: {papers.length}
       </div>
 
-      {/* Chart */}
-      {papers.length > 0 ? (
-        <Bar options={options} data={data} />
-      ) : (
-        <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded">
-          No papers added for {subjectName} yet. Add some papers to see the chart.
+      {/* Chart Container with responsive height */}
+      <div style={{ height: window.innerWidth < 640 ? '300px' : '400px' }}>
+        {papers.length > 0 ? (
+          <Bar options={options} data={data} />
+        ) : (
+          <div className="text-center py-8 sm:py-12 text-gray-500 border-2 border-dashed rounded">
+            <p className="text-sm sm:text-base">
+              No papers added for {subjectName} yet.
+            </p>
+            <p className="text-xs sm:text-sm mt-2">
+              Add papers using the form above
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Mobile Paper Count (visible only on mobile) */}
+      {papers.length > 0 && (
+        <div className="sm:hidden mt-3 text-center text-xs text-gray-500">
+          Total: {papers.length} paper{papers.length !== 1 ? 's' : ''}
         </div>
       )}
     </div>

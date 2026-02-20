@@ -36,53 +36,75 @@ export default function InputForm({ onAdd, activeSubject }) {
     setEssayMarks('')
   }
 
+  // Fixed: Using static color classes instead of dynamic
+  const getButtonColor = () => {
+    switch(activeSubject) {
+      case 'agriculture': return 'bg-green-600 hover:bg-green-700'
+      case 'sinhala': return 'bg-red-600 hover:bg-red-700'
+      case 'bc': return 'bg-yellow-600 hover:bg-yellow-700 text-gray-900'
+      default: return 'bg-blue-600 hover:bg-blue-700'
+    }
+  }
+
   return (
-    <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-2 sm:gap-3">
+      {/* Paper Name - Full width on all devices */}
       <input
-        className="border p-2 rounded col-span-4"
-        placeholder="Paper name "
+        className="border p-2 sm:p-3 rounded text-sm sm:text-base"
+        placeholder="Paper name (e.g., Midterm Exam)"
         value={name}
         onChange={(e) => setName(e.target.value)}
         required
       />
-      <input
-        className="border p-2 rounded"
-        placeholder="MCQ Marks "
-        value={marks}
-        onChange={(e) => setMarks(e.target.value)}
-        type="number"
-        min="0"
-        max="100"
-        step="0.1"
-      />
-      <input
-        className="border p-2 rounded"
-        placeholder="Structure Marks "
-        value={structureMarks}
-        onChange={(e) => setStructureMarks(e.target.value)}
-        type="number"
-        min="0"
-        max="100"
-        step="0.1"
-      />
-      <input
-        className="border p-2 rounded"
-        placeholder="Essay Marks "
-        value={essayMarks}
-        onChange={(e) => setEssayMarks(e.target.value)}
-        type="number"
-        min="0"
-        max="100"
-        step="0.1"
-      />
-      <div className="col-span-4">
+      
+      {/* Marks Inputs - Stack on mobile, grid on desktop */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+        <input
+          className="border p-2 sm:p-3 rounded text-sm sm:text-base"
+          placeholder="MCQ Marks (0-100)"
+          value={marks}
+          onChange={(e) => setMarks(e.target.value)}
+          type="number"
+          min="0"
+          max="100"
+          step="0.1"
+        />
+        <input
+          className="border p-2 sm:p-3 rounded text-sm sm:text-base"
+          placeholder="Structure Marks"
+          value={structureMarks}
+          onChange={(e) => setStructureMarks(e.target.value)}
+          type="number"
+          min="0"
+          max="100"
+          step="0.1"
+        />
+        <input
+          className="border p-2 sm:p-3 rounded text-sm sm:text-base"
+          placeholder="Essay Marks"
+          value={essayMarks}
+          onChange={(e) => setEssayMarks(e.target.value)}
+          type="number"
+          min="0"
+          max="100"
+          step="0.1"
+        />
+      </div>
+      
+      {/* Submit Button */}
+      <div className="mt-2">
         <button 
           type="submit" 
-          className={`mt-2 px-4 py-2 bg-${subjectColors[activeSubject]}-600 text-white rounded hover:bg-${subjectColors[activeSubject]}-700 transition-colors`}
+          className={`w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 ${getButtonColor()} text-white rounded transition-colors text-sm sm:text-base font-medium`}
         >
-          Add Paper to {activeSubject.charAt(0).toUpperCase() + activeSubject.slice(1)}
+          ➕ Add Paper to {activeSubject.charAt(0).toUpperCase() + activeSubject.slice(1)}
         </button>
       </div>
+
+      {/* Helper text for mobile */}
+      <p className="text-xs text-gray-500 sm:hidden mt-1">
+        Enter marks (0-100) for each category
+      </p>
     </form>
   )
 }
